@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Unity Mini Project (20 min) — Loops + Collections + Mouse Events + RGB</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#121b33; --line:#223055;
+      --text:#eaf1ff; --muted:#9bb0d8; --accent:#66d9ff;
+      --ok:#2ee59d; --bad:#ff5a7a; --warn:#ffd166;
+      --r:16px;
+    }
+    *{ box-sizing:border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; }
+    body{ margin:0; background: linear-gradient(180deg,#070c16,#0b1220); color:var(--text); }
+    header{ max-width:980px; margin:0 auto; padding:18px 14px; }
+    h1{ margin:0 0 6px; font-size:20px; }
+    p{ margin:0; color:var(--muted); line-height:1.45; }
+    main{ max-width:980px; margin:0 auto; padding:0 14px 26px; display:grid; gap:12px; }
+    .card{ border:1px solid var(--line); border-radius:var(--r); background: rgba(255,255,255,.03); overflow:hidden; }
+    .hd{
+      padding:12px 12px; border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .title{ font-weight:800; }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px; border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color:var(--muted); font-size:12px; white-space:nowrap;
+    }
+    .pill b{ color:var(--text); }
+    .bd{ padding:12px; }
+    .step{ border:1px solid var(--line); border-radius:14px; background: rgba(0,0,0,.16); padding:12px; }
+    .step h2{ margin:0 0 8px; font-size:16px; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .btn{
+      appearance:none; border:1px solid var(--line);
+      background: rgba(102,217,255,.10);
+      color:var(--text); padding:10px 12px; border-radius:12px;
+      font-weight:700; cursor:pointer;
+    }
+    .btn:hover{ background: rgba(102,217,255,.14); }
+    .btn.secondary{ background: rgba(255,255,255,.05); }
+    .btn.good{ background: rgba(46,229,157,.12); }
+    .btn.bad{ background: rgba(255,90,122,.12); }
+
+    .list{ margin:10px 0 0; padding:0; display:grid; gap:8px; }
+    .li{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px; border-radius:12px;
+      border:1px solid var(--line); background: rgba(255,255,255,.02);
+    }
+    .li input{ margin-top:2px; }
+    .li .t{ font-weight:800; }
+    .li .s{ color:var(--muted); font-size:12px; line-height:1.35; margin-top:2px; }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color:var(--muted); font-size:12px; }
+
+    textarea{
+      width:100%; min-height:320px; resize:vertical;
+      padding:12px; border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size:12px; line-height:1.45;
+      outline:none;
+    }
+    .hint{ color:var(--muted); font-size:12px; line-height:1.4; }
+    .status{
+      margin-top:10px;
+      padding:10px 12px; border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+    }
+    .status.ok{ border-color: rgba(46,229,157,.35); background: rgba(46,229,157,.06); }
+    .status.bad{ border-color: rgba(255,90,122,.35); background: rgba(255,90,122,.06); }
+    .status .top{ font-weight:900; }
+    .status .msg{ margin-top:4px; color:var(--muted); font-size:12px; line-height:1.35; }
+
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    @media (max-width: 820px){ .grid2{ grid-template-columns:1fr; } }
+
+    input[type="text"], input[type="password"]{
+      width:100%; padding:10px 10px; border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      outline:none;
+    }
+    .small{ font-size:12px; color:var(--muted); }
+    .bar{ height:10px; border-radius:999px; border:1px solid var(--line); background: rgba(255,255,255,.05); overflow:hidden; }
+    .bar > div{ height:100%; width:0%; background: rgba(46,229,157,.65); }
+
+    /* Teacher unlock panel */
+    .unlock{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      border-radius:14px;
+      padding:10px;
+    }
+    .unlockTop{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      cursor:pointer; user-select:none;
+    }
+    .unlockTitle{ font-weight:900; display:flex; align-items:center; gap:8px; }
+    .lockDot{
+      width:10px; height:10px; border-radius:999px;
+      background: var(--warn);
+      box-shadow: 0 0 0 4px rgba(255,209,102,.12);
+    }
+    .unlockBody{ margin-top:10px; display:none; }
+    .unlockBody.show{ display:block; }
+    .modePill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color:var(--muted); font-size:12px;
+    }
+    .modePill b{ color:var(--text); }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>Unity Mini Project (20 min) — Loops + Collections + Mouse Events + RGB</h1>
+  <p>
+    You’ll build a <b>Hover Highlighter</b> system: hovering over targets changes color (RGB),
+    <b>OnMouseEnter / OnMouseStay / OnMouseExit</b> fires, and a manager tracks hover counts using
+    <b>arrays, lists, and dictionaries</b>. You’ll also practice <b>correct variable declaration</b> and <b>field properties</b>.
+  </p>
+</header>
+
+<main>
+  <!-- INFO -->
+  <div class="card">
+    <div class="hd">
+      <div class="title">Student Info</div>
+      <div class="pill">Progress: <b id="pct">0%</b> • Steps done: <b id="done">0</b>/4</div>
+    </div>
+    <div class="bd">
+      <div class="grid2">
+        <div>
+          <div class="small">Student Name</div>
+          <input id="name" type="text" placeholder="Type your name" />
+        </div>
+        <div>
+          <div class="small">Date</div>
+          <input id="date" type="text" placeholder="e.g., Jan 16, 2026" />
+        </div>
+      </div>
+      <div style="margin-top:10px;" class="bar"><div id="bar"></div></div>
+      <div class="hint" style="margin-top:8px;">
+        Tip: Don’t skip ahead. The mouse events won’t work unless each target has a <b>Collider</b>.
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <div class="hd">
+      <div class="title">Step 1 — Build the Scene</div>
+      <div class="pill"><b>4 minutes</b></div>
+    </div>
+    <div class="bd">
+      <div class="step">
+        <h2>Do this in Unity</h2>
+        <div class="list">
+          <div class="li">
+            <input class="cb" type="checkbox" />
+            <div>
+              <div class="t">Create a new 3D project</div>
+              <div class="s">Name it: <span class="mono">HoverHighlighter</span></div>
+            </div>
+          </div>
+
+          <div class="li">
+            <input class="cb" type="checkbox" />
+            <div>
+              <div class="t">Create the targets</div>
+              <div class="s">
+                Add <b>5 Cubes</b> and rename them exactly:
+                <span class="mono">Target_0</span>, <span class="mono">Target_1</span>, <span class="mono">Target_2</span>, <span class="mono">Target_3</span>, <span class="mono">Target_4</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="li">
+            <input class="cb" type="checkbox" />
+            <div>
+              <div class="t">Arrange them in a row</div>
+              <div class="s">
+                Example positions:
+                <span class="mono">(-4,0.5,0)</span>,
+                <span class="mono">(-2,0.5,0)</span>,
+                <span class="mono">(0,0.5,0)</span>,
+                <span class="mono">(2,0.5,0)</span>,
+                <span class="mono">(4,0.5,0)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="li">
+            <input class="cb" type="checkbox" />
+            <div>
+              <div class="t">Add ground + lighting</div>
+              <div class="s">Plane (rename <span class="mono">Ground</span>). Make sure you can see the cubes clearly.</div>
+            </div>
+          </div>
+
+          <div class="li">
+            <input class="cb" type="checkbox" />
+            <div>
+              <div class="t">Create an Empty GameObject</div>
+              <div class="s">Rename it: <span class="mono">HoverManager</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <button class="btn good" id="s1">Mark Step 1 Complete</button>
+          <span class="hint">Only click when ALL boxes above are checked.</span>
+        </div>
+        <div id="s1status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card">
+    <div class="hd">
+      <div class="title">Step 2 — Mouse Events Prereq (Colliders + Camera)</div>
+      <div class="pill"><b>3 minutes</b></div>
+    </div>
+    <div class="bd">
+      <div class="step">
+        <h2>Do this in Unity</h2>
+        <ul class="hint" style="margin:0 0 10px;">
+          <li>Each Target cube must have a <b>BoxCollider</b> (default cubes already do).</li>
+          <li>Your scene needs an active <b>Camera</b> pointing at the targets.</li>
+          <li>Press Play and move your mouse over a target (nothing changes yet — that’s fine).</li>
+        </ul>
+
+        <div class="list">
+          <div class="li"><input class="cb2" type="checkbox" /><div><div class="t">Targets have colliders</div><div class="s">OnMouseEnter/Stay/Exit requires a collider.</div></div></div>
+          <div class="li"><input class="cb2" type="checkbox" /><div><div class="t">Camera sees all targets</div><div class="s">Reposition camera if needed.</div></div></div>
+          <div class="li"><input class="cb2" type="checkbox" /><div><div class="t">Console is clean</div><div class="s">No errors before scripting.</div></div></div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <button class="btn good" id="s2">Mark Step 2 Complete</button>
+          <span class="hint">Only click when ALL boxes above are checked.</span>
+        </div>
+        <div id="s2status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card">
+    <div class="hd">
+      <div class="title">Step 3 — Create 2 Scripts and Attach</div>
+      <div class="pill"><b>3 minutes</b></div>
+    </div>
+    <div class="bd">
+      <div class="step">
+        <h2>Do this in Unity</h2>
+        <div class="list">
+          <div class="li">
+            <input class="cb3" type="checkbox" />
+            <div>
+              <div class="t">Create script: HoverManager.cs</div>
+              <div class="s">Attach it to the <span class="mono">HoverManager</span> Empty GameObject.</div>
+            </div>
+          </div>
+          <div class="li">
+            <input class="cb3" type="checkbox" />
+            <div>
+              <div class="t">Create script: TargetHover.cs</div>
+              <div class="s">Attach it to <b>ALL</b> targets (<span class="mono">Target_0</span> to <span class="mono">Target_4</span>).</div>
+            </div>
+          </div>
+          <div class="li">
+            <input class="cb3" type="checkbox" />
+            <div>
+              <div class="t">Assign targets array in the Inspector</div>
+              <div class="s">On <span class="mono">HoverManager</span>, drag each Target into the <b>Targets</b> array slots (size 5).</div>
+            </div>
+          </div>
+          <div class="li">
+            <input class="cb3" type="checkbox" />
+            <div>
+              <div class="t">Press Play: no errors</div>
+              <div class="s">If you see errors, stop and fix before Step 4.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <button class="btn good" id="s3">Mark Step 3 Complete</button>
+          <span class="hint">Only click when ALL boxes above are checked.</span>
+        </div>
+        <div id="s3status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="card">
+    <div class="hd">
+      <div class="title">Step 4 — Paste Scripts and Fix the TODOs (Loops + Arrays + Lists + Dictionaries + RGB)</div>
+      <div class="pill"><b>10 minutes</b></div>
+    </div>
+    <div class="bd">
+      <div class="step">
+        <h2>Paste into BOTH scripts (replace everything)</h2>
+        <p class="hint" style="margin:0 0 10px;">
+          Student Mode is ON by default. Fill in the TODO lines until everything compiles and works.
+        </p>
+
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <div class="row">
+            <button class="btn" id="copyScript">Copy Scripts in Box</button>
+            <button class="btn secondary" id="checkKeywords">Quick Script Check</button>
+          </div>
+          <span class="modePill">Mode: <b id="modeLabel">Student</b></span>
+        </div>
+
+        <!-- Teacher Unlock -->
+        <div class="unlock" id="unlockPanel">
+          <div class="unlockTop" id="unlockTop">
+            <div class="unlockTitle"><span class="lockDot"></span> Teacher Unlock</div>
+            <div class="hint" id="unlockHint">Click to expand</div>
+          </div>
+          <div class="unlockBody" id="unlockBody">
+            <div class="grid2">
+              <div>
+                <div class="small">Teacher Password</div>
+                <input id="pw" type="password" placeholder="Enter password" />
+                <label class="hint" style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+                  <input id="showPw" type="checkbox" />
+                  Show password
+                </label>
+              </div>
+              <div>
+                <div class="small">Actions</div>
+                <div class="row">
+                  <button class="btn good" id="unlockBtn">Unlock Teacher Mode</button>
+                  <button class="btn bad" id="relockBtn" style="display:none;">Re-lock Student Mode</button>
+                </div>
+                <div class="hint" style="margin-top:8px;">
+                  Teacher Mode shows the full working solution.
+                </div>
+              </div>
+            </div>
+            <div id="unlockStatus"></div>
+          </div>
+        </div>
+
+        <textarea id="code" spellcheck="false" style="margin-top:10px;"></textarea>
+
+        <div class="hint" style="margin-top:10px;">
+          ✅ Expected behavior in Play Mode:
+          <br>• Hover a target → it turns to your hover RGB color
+          <br>• Keep hovering → color pulses (OnMouseStay)
+          <br>• Move off → returns to original color (dictionary lookup)
+          <br>• Press <span class="mono">H</span> → logs hover stats + hovered list order in Console
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <button class="btn good" id="s4">Mark Step 4 Complete</button>
+        </div>
+        <div id="s4status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="card">
+    <div class="hd">
+      <div class="title">Submission</div>
+      <div class="pill">Copy & paste into LMS</div>
+    </div>
+    <div class="bd">
+      <div class="row">
+        <button class="btn" id="copySubmission">Copy Submission Text</button>
+        <button class="btn bad" id="reset">Reset Page</button>
+      </div>
+      <div id="submitStatus"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // =========================
+  // Teacher password (change)
+  // =========================
+  const TEACHER_PASSWORD = "RHS2026"; // <-- change this
+
+  // ✅ Teacher / Working Scripts (2 files)
+  const FULL_SCRIPT = `// ==============================
+// FILE 1: HoverManager.cs
+// ==============================
+using System.Collections.Generic;
+using UnityEngine;
+
+public class HoverManager : MonoBehaviour
+{
+    [Header("Assign in Inspector")]
+    public Transform[] targets; // Array of Transforms (Target_0..Target_4)
+
+    [Header("RGB Colors (0 to 1)")]
+    public float hoverR = 1.0f;
+    public float hoverG = 0.85f;
+    public float hoverB = 0.2f;
+
+    // Property (field property example)
+    public int TotalHoverEnters { get; private set; } = 0;
+
+    // Collections
+    private Dictionary<Transform, Color> originalColors = new Dictionary<Transform, Color>();
+    private Dictionary<string, int> hoverCountsByName = new Dictionary<string, int>();
+    private List<Transform> hoveredOrder = new List<Transform>();
+
+    private Color hoverColor;
+
+    void Awake()
+    {
+        hoverColor = new Color(hoverR, hoverG, hoverB);
+    }
+
+    void Start()
+    {
+        // 1) FOR LOOP over array (targets)
+        for (int i = 0; i < targets.Length; i++)
+        {
+            Transform t = targets[i];
+            if (t == null) continue;
+
+            Renderer r = t.GetComponent<Renderer>();
+            if (r == null) continue;
+
+            // Store original color in dictionary
+            originalColors[t] = r.material.color;
+
+            // Initialize hover count dictionary (by name)
+            if (!hoverCountsByName.ContainsKey(t.name))
+                hoverCountsByName[t.name] = 0;
+        }
+    }
+
+    void Update()
+    {
+        // Press H to print hover stats (FOREACH over dictionaries/lists)
+        if (Input.GetKeyDown(KeyCode.H))
+        {
+            Debug.Log("=== Hover Stats ===");
+            foreach (var kvp in hoverCountsByName)
+                Debug.Log($"{kvp.Key} hover enters: {kvp.Value}");
+
+            Debug.Log("=== Hovered Order (most recent last) ===");
+            for (int i = 0; i < hoveredOrder.Count; i++)
+                Debug.Log($"{i}: {hoveredOrder[i].name}");
+        }
+    }
+
+    public Color GetHoverColor()
+    {
+        return hoverColor;
+    }
+
+    public void OnTargetEnter(Transform target)
+    {
+        if (target == null) return;
+
+        TotalHoverEnters++;
+
+        // Count enter by name
+        if (!hoverCountsByName.ContainsKey(target.name))
+            hoverCountsByName[target.name] = 0;
+        hoverCountsByName[target.name]++;
+
+        // Maintain hovered order list (no duplicates)
+        if (hoveredOrder.Contains(target))
+            hoveredOrder.Remove(target);
+        hoveredOrder.Add(target);
+    }
+
+    public void RestoreOriginalColor(Renderer r, Transform target)
+    {
+        if (r == null || target == null) return;
+        if (originalColors.ContainsKey(target))
+            r.material.color = originalColors[target];
+    }
+}
+
+
+// ==============================
+// FILE 2: TargetHover.cs
+// ==============================
+using UnityEngine;
+
+public class TargetHover : MonoBehaviour
+{
+    private Renderer r;
+    private HoverManager manager;
+
+    private float pulseTime = 0f;
+
+    void Start()
+    {
+        r = GetComponent<Renderer>();
+        manager = FindFirstObjectByType<HoverManager>();
+    }
+
+    void OnMouseEnter()
+    {
+        if (r == null || manager == null) return;
+
+        manager.OnTargetEnter(transform);
+        r.material.color = manager.GetHoverColor();
+
+        Debug.Log($"ENTER: {gameObject.name}");
+    }
+
+    void OnMouseStay()
+    {
+        if (r == null || manager == null) return;
+
+        // Pulse color while hovering (uses time + Mathf + RGB)
+        pulseTime += Time.deltaTime;
+        float t = Mathf.PingPong(pulseTime * 2f, 1f);
+
+        Color baseHover = manager.GetHoverColor();
+        Color pulsed = Color.Lerp(baseHover, Color.white, t * 0.35f);
+        r.material.color = pulsed;
+    }
+
+    void OnMouseExit()
+    {
+        if (r == null || manager == null) return;
+
+        manager.RestoreOriginalColor(r, transform);
+
+        Debug.Log($"EXIT: {gameObject.name}");
+    }
+}`;
+
+  // 🧩 Student Scripts (TODOs)
+  const STUDENT_SCRIPT = `// ==============================
+// FILE 1: HoverManager.cs
+// ==============================
+using System.Collections.Generic;
+using UnityEngine;
+
+public class HoverManager : MonoBehaviour
+{
+    [Header("Assign in Inspector")]
+    // TODO: Correct variable declaration:
+    // Create a public Transform array named targets
+    // public Transform[] targets;
+
+    [Header("RGB Colors (0 to 1)")]
+    // TODO: Declare 3 public floats hoverR, hoverG, hoverB
+    // Set them to 1.0f, 0.85f, 0.2f
+    // public float hoverR = 1.0f;
+    // public float hoverG = 0.85f;
+    // public float hoverB = 0.2f;
+
+    // TODO: Field Property:
+    // Create an int property TotalHoverEnters with get; private set;
+    // Start at 0
+    // public int TotalHoverEnters { get; private set; } = 0;
+
+    // TODO: Collections:
+    // Dictionary<Transform, Color> originalColors
+    // Dictionary<string, int> hoverCountsByName
+    // List<Transform> hoveredOrder
+
+    private Color hoverColor;
+
+    void Awake()
+    {
+        // TODO: Create hoverColor using RGB values
+        // hoverColor = new Color(hoverR, hoverG, hoverB);
+    }
+
+    void Start()
+    {
+        // TODO: FOR LOOP over targets array
+        // - skip null targets
+        // - get Renderer from each target
+        // - store originalColors[target] = r.material.color
+        // - initialize hoverCountsByName[target.name] = 0 if missing
+    }
+
+    void Update()
+    {
+        // TODO: If player presses H, print stats
+        // - foreach over hoverCountsByName and Debug.Log counts
+        // - for loop over hoveredOrder and Debug.Log order
+    }
+
+    public Color GetHoverColor()
+    {
+        return hoverColor;
+    }
+
+    public void OnTargetEnter(Transform target)
+    {
+        // TODO:
+        // - null check
+        // - increment TotalHoverEnters
+        // - if name not in hoverCountsByName, add it
+        // - increment hoverCountsByName[target.name]
+        // - add target into hoveredOrder (no duplicates)
+    }
+
+    public void RestoreOriginalColor(Renderer r, Transform target)
+    {
+        // TODO:
+        // - if dictionaries contains target, restore original color
+    }
+}
+
+
+// ==============================
+// FILE 2: TargetHover.cs
+// ==============================
+using UnityEngine;
+
+public class TargetHover : MonoBehaviour
+{
+    private Renderer r;
+    private HoverManager manager;
+
+    private float pulseTime = 0f;
+
+    void Start()
+    {
+        // TODO: cache Renderer component
+        // r = GetComponent<Renderer>();
+
+        // TODO: find manager in scene
+        // manager = FindFirstObjectByType<HoverManager>();
+    }
+
+    void OnMouseEnter()
+    {
+        // TODO:
+        // - null checks
+        // - call manager.OnTargetEnter(transform)
+        // - set r.material.color to manager.GetHoverColor()
+        // - Debug.Log ENTER
+    }
+
+    void OnMouseStay()
+    {
+        // TODO:
+        // - pulseTime += Time.deltaTime
+        // - float t = Mathf.PingPong(pulseTime * 2f, 1f)
+        // - pulsed color = Color.Lerp(manager.GetHoverColor(), Color.white, t * 0.35f)
+        // - apply r.material.color = pulsed
+    }
+
+    void OnMouseExit()
+    {
+        // TODO:
+        // - restore original color using manager.RestoreOriginalColor(r, transform)
+        // - Debug.Log EXIT
+    }
+}`;
+
+  // ---- Mode handling ----
+  let studentMode = true;
+  const codeBox = document.getElementById("code");
+  const modeLabel = document.getElementById("modeLabel");
+  const unlockDot = document.querySelector(".lockDot");
+  const relockBtn = document.getElementById("relockBtn");
+
+  function renderCode(){
+    codeBox.value = studentMode ? STUDENT_SCRIPT : FULL_SCRIPT;
+    modeLabel.textContent = studentMode ? "Student" : "Teacher";
+    unlockDot.style.background = studentMode ? "var(--warn)" : "var(--ok)";
+    unlockDot.style.boxShadow = studentMode
+      ? "0 0 0 4px rgba(255,209,102,.12)"
+      : "0 0 0 4px rgba(46,229,157,.12)";
+    relockBtn.style.display = studentMode ? "none" : "inline-block";
+  }
+  renderCode();
+
+  // ---- Step completion + progress ----
+  let stepDone = [false,false,false,false];
+  function updateProgress(){
+    const done = stepDone.filter(Boolean).length;
+    const pct = Math.round((done/4)*100);
+    document.getElementById("done").textContent = done;
+    document.getElementById("pct").textContent = pct + "%";
+    document.getElementById("bar").style.width = pct + "%";
+  }
+  updateProgress();
+
+  function status(elId, ok, title, msg){
+    const el = document.getElementById(elId);
+    el.innerHTML = `
+      <div class="status ${ok ? "ok" : "bad"}">
+        <div class="top">${ok ? "✅" : "❌"} ${title}</div>
+        <div class="msg">${msg}</div>
+      </div>
+    `;
+  }
+
+  function requireAllChecked(selector){
+    const boxes = [...document.querySelectorAll(selector)];
+    return boxes.length > 0 && boxes.every(b => b.checked);
+  }
+
+  document.getElementById("s1").addEventListener("click", () => {
+    const ok = requireAllChecked(".cb");
+    stepDone[0] = ok;
+    status("s1status", ok, "Step 1", ok ? "Nice — scene is ready." : "Check all boxes in Step 1 first.");
+    updateProgress();
+  });
+
+  document.getElementById("s2").addEventListener("click", () => {
+    const ok = requireAllChecked(".cb2");
+    stepDone[1] = ok;
+    status("s2status", ok, "Step 2", ok ? "Mouse-event prereqs are set." : "Make sure collider + camera + no errors.");
+    updateProgress();
+  });
+
+  document.getElementById("s3").addEventListener("click", () => {
+    const ok = requireAllChecked(".cb3");
+    stepDone[2] = ok;
+    status("s3status", ok, "Step 3", ok ? "Scripts created, attached, and targets assigned." : "Check all Step 3 boxes first.");
+    updateProgress();
+  });
+
+  document.getElementById("s4").addEventListener("click", () => {
+    stepDone[3] = true;
+    status("s4status", true, "Step 4", "Test in Play Mode. Hover targets + press H to log stats.");
+    updateProgress();
+  });
+
+  // ---- Copy Scripts ----
+  document.getElementById("copyScript").addEventListener("click", async () => {
+    try{
+      await navigator.clipboard.writeText(codeBox.value);
+      status("s4status", true, "Copied!", "Paste into BOTH scripts (replace everything).");
+    }catch{
+      status("s4status", false, "Clipboard blocked", "Select the code in the box and copy manually (Ctrl+C).");
+    }
+  });
+
+  // ---- Quick script check ----
+  document.getElementById("checkKeywords").addEventListener("click", () => {
+    const t = codeBox.value;
+    const required = [
+      "Transform[]",
+      "Dictionary<",
+      "List<",
+      "for (int i",
+      "foreach",
+      "OnMouseEnter",
+      "OnMouseStay",
+      "OnMouseExit",
+      "new Color",
+      "Color.Lerp",
+      "Mathf.PingPong",
+      "get; private set;"
+    ];
+    const missing = required.filter(k => !t.includes(k));
+
+    if (studentMode){
+      status("s4status", true, "Student Mode Check", "TODOs are expected. Fill them until it compiles + works.");
+      return;
+    }
+
+    if(missing.length === 0){
+      status("s4status", true, "Quick Check Passed", "Solution includes loops, collections, mouse events, RGB color + properties.");
+    } else {
+      status("s4status", false, "Quick Check Needs Fixes", "Missing: " + missing.join(", "));
+    }
+  });
+
+  // ---- Teacher unlock ----
+  const unlockTop = document.getElementById("unlockTop");
+  const unlockBody = document.getElementById("unlockBody");
+  const unlockHint = document.getElementById("unlockHint");
+  const pw = document.getElementById("pw");
+  const showPw = document.getElementById("showPw");
+
+  unlockTop.addEventListener("click", () => {
+    const isOpen = unlockBody.classList.toggle("show");
+    unlockHint.textContent = isOpen ? "Click to collapse" : "Click to expand";
+  });
+
+  showPw.addEventListener("change", () => {
+    pw.type = showPw.checked ? "text" : "password";
+  });
+
+  function unlockStatus(ok, msg){
+    const el = document.getElementById("unlockStatus");
+    el.innerHTML = `
+      <div class="status ${ok ? "ok" : "bad"}">
+        <div class="top">${ok ? "✅" : "❌"} ${ok ? "Unlocked" : "Denied"}</div>
+        <div class="msg">${msg}</div>
+      </div>
+    `;
+  }
+
+  document.getElementById("unlockBtn").addEventListener("click", () => {
+    const entered = pw.value || "";
+    if (entered !== TEACHER_PASSWORD){
+      unlockStatus(false, "Incorrect password. Student Mode remains locked.");
+      return;
+    }
+    studentMode = false;
+    renderCode();
+    unlockStatus(true, "Teacher Mode enabled. Full working scripts are now visible.");
+    pw.value = "";
+  });
+
+  document.getElementById("relockBtn").addEventListener("click", () => {
+    studentMode = true;
+    renderCode();
+    unlockStatus(true, "Re-locked to Student Mode.");
+  });
+
+  // ---- Submission ----
+  document.getElementById("copySubmission").addEventListener("click", async () => {
+    const name = document.getElementById("name").value || "(no name)";
+    const date = document.getElementById("date").value || "(no date)";
+    const done = stepDone.filter(Boolean).length;
+
+    const submission =
+`Unity Mini Project — Loops + Collections + Mouse Events + RGB
+Name: ${name}
+Date: ${date}
+
+What I built:
+- Hover targets: OnMouseEnter/Stay/Exit changes material color using RGB
+- Manager tracks hover enters using:
+  - Transform[] array (targets)
+  - List<Transform> hoveredOrder
+  - Dictionary<Transform, Color> originalColors
+  - Dictionary<string, int> hoverCountsByName
+- Press H prints hover stats + hover order
+
+Steps completed: ${done}/4
+
+Proof (attach):
+- Screenshot of Inspector (targets array assigned)
+- Short video/GIF showing hover pulse + pressing H
+`;
+
+    try{
+      await navigator.clipboard.writeText(submission);
+      status("submitStatus", true, "Submission copied", "Paste into your LMS + attach screenshots/video.");
+    }catch{
+      status("submitStatus", false, "Clipboard blocked", "Select the text and copy manually.");
+    }
+  });
+
+  // ---- Reset ----
+  document.getElementById("reset").addEventListener("click", () => location.reload());
+</script>
+</body>
+</html>
